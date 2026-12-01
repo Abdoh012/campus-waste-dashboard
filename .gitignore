@@ -1,17 +1,20 @@
 # Dependencies
-node_modules/
+**/node_modules/
 
 # Build output
-dist/
-build/
+**/dist/
+**/build/
 
 # Vite cache
-.vite/
+**/.vite/
 
 # Local environment files (never commit real secrets)
 .env
 .env.*
+**/.env
+**/.env.*
 !.env.example
+!**/.env.example
 
 # Logs
 *.log
@@ -26,27 +29,28 @@ pnpm-debug.log*
 .DS_Store
 Thumbs.db
 
-# ---------------------------------------------------------------------------
-# Local agent tooling (impeccable skill/command installs). Kept on disk for
-# the design-review workflow but never part of the app source.
-# ---------------------------------------------------------------------------
-.agent/
-.claude/
-.opencode/
-.impeccable/
+# Local agent tooling
+**/.agent/
+**/.claude/
+**/.opencode/
+**/.impeccable/
 
-# Local agent documentation (agent/product/design-system docs). Kept on disk,
-# never published to GitHub.
-AGENTS.md
-DESIGN.md
-PRODUCT.md
+# Local agent documentation (V1 specific)
+V1/AGENTS.md
+V1/DESIGN.md
+V1/PRODUCT.md
 
-# ---------------------------------------------------------------------------
-# Not part of the frontend app yet.
-# The backend and hardware artifacts are kept locally and intentionally left
-# out of this repository for now. Remove the relevant lines when you are ready
-# to publish them.
-# ---------------------------------------------------------------------------
-BackEnd/
-ei-ramzi_helal-project-1-arduino-1.0.1-impulse-#1.zip
-Gemini_Generated_Image_pn3cg1pn3cg1pn3c.jpg
+# Local hardware artifacts (if present)
+V1/ei-ramzi_helal-project-1-arduino-1.0.1-impulse-#1.zip
+V1/Gemini_Generated_Image_pn3cg1pn3cg1pn3c.jpg
+
+# Git backup folder (not needed in repo)
+git-backup/
+
+# Media files (large files)
+*.mp4
+*.mov
+*.avi
+
+# PHP (V2)
+V2/vendor/
