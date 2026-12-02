@@ -1,9 +1,24 @@
 # Dependencies
 vendor/
+node_modules/
+
+# Build output
+dist/
+.next/
+out/
+*.tsbuildinfo
 
 # Environment
 .env
 .env.*
+!.env.example
+!**/.env.example
+
+# Prisma generated client
+V2/backend/generated/
+
+# pnpm store
+.pnpm-store/
 
 # Logs
 *.log
@@ -13,6 +28,7 @@ vendor/
 .idea/
 .DS_Store
 Thumbs.db
+opencode.json
 
 # Media files
 *.mp4

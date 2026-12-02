@@ -1,0 +1,16 @@
+packages:
+  - shared
+  - backend
+  - frontend
+
+# pnpm 11 blocks dependency build scripts by default; explicitly approve the ones we rely on.
+allowBuilds:
+  prisma: true
+  "@prisma/engines": true
+  esbuild: true
+  sharp: true
+  unrs-resolver: false
+
+# Single shared version of zod for every workspace package.
+catalog:
+  zod: 4.6.7
