@@ -1,0 +1,87 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum RecyclingStatus {
+  pending
+  confirmed
+  cancelled
+}
+
+enum MaterialStatus {
+  reserved
+  completed
+  cancelled
+}
+
+model Student {
+  studentId      Int      @id @default(autoincrement()) @map("student_id")
+  academicNumber String   @unique @map("academic_number") @db.VarChar(30)
+  fullName       String   @map("full_name") @db.VarChar(150)
+  programName    String   @map("program_name") @db.VarChar(150)
+  departmentId   Int?     @map("department_id")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamp(0)
+
+  wallet    Wallet?
+  recycling RecyclingTransaction[]
+  material  MaterialTransaction[]
+  ledger    PointsLedger[]
+
+  @@map("students")
+}
+
+model Wallet {
+  walletId  Int @id @default(autoincrement()) @map("wallet_id")
+  studentId Int @unique @map("student_id")
+  balance   Int @default(0)
+
+  student Student @relation(fields: [studentId], references: [studentId], map: "fk_wallet_student")
+
+  @@map("wallets")
+}
+
+model RecyclingTransaction {
+  recyclingId BigInt          @id @default(autoincrement()) @map("recycling_id")
+  studentId   Int             @map("student_id")
+  status      RecyclingStatus @default(pending)
+  weightKg    Decimal         @default(0) @map("weight_kg") @db.Decimal(8, 2)
+  createdAt   DateTime        @default(now()) @map("created_at") @db.Timestamp(0)
+
+  student Student @relation(fields: [studentId], references: [studentId], map: "fk_recycling_student")
+
+  @@index([studentId, status], map: "idx_recycling_student_status")
+  @@map("recycling_transactions")
+}
+
+model MaterialTransaction {
+  transactionId BigInt         @id @default(autoincrement()) @map("transaction_id")
+  studentId     Int            @map("student_id")
+  status        MaterialStatus @default(reserved)
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamp(0)
+
+  student Student @relation(fields: [studentId], references: [studentId], map: "fk_material_student")
+
+  @@index([studentId, status], map: "idx_material_student_status")
+  @@map("material_transactions")
+}
+
+model PointsLedger {
+  ledgerId     BigInt   @id @default(autoincrement()) @map("ledger_id")
+  studentId    Int      @map("student_id")
+  activityType String   @map("activity_type") @db.VarChar(50)
+  description  String   @db.VarChar(255)
+  pointsChange Int      @map("points_change")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamp(0)
+
+  student Student @relation(fields: [studentId], references: [studentId], map: "fk_ledger_student")
+
+  @@index([studentId, createdAt], map: "idx_ledger_student_created")
+  @@map("points_ledger")
+}
