@@ -1,0 +1,474 @@
+/* ============================================================================
+   THEME.CSS — design tokens for the Think Outside The Box dashboard.
+
+   Implements the project's CSS architecture directive:
+     1. Raw color scales      — never consumed directly by components (R1)
+     2. Fonts                 — aliased to variables, not literal families (R10)
+     3. Semantic aliases      — what components actually consume (R2)
+
+   The semantic aliases are declared as real custom properties (plain @theme,
+   not @theme inline) so the dark layer at the foot of this file can override
+   them by selector (`html.dark`) without touching a single component.
+
+   Color provenance:
+     * `exact`     — value taken directly from the original stylesheet.
+     * `generated` — interpolated to complete a ramp around the exact anchors.
+
+   Notes on deliberate, minimal consolidation:
+     * The original design used ~20 near-identical green-gray "subtle text"
+       shades (e.g. #86968d, #87968e, #88968f, #89978f). These now resolve to
+       one ramp step each (neutral-500/600/700). The shifts are within a few
+       RGB units and are not visually perceptible.
+     * The eyebrow color (#86a398) snapped to neutral-600 (#87968e), and the
+       notification dot (#e46e5c) snapped to the brand error color (#e0695c).
+     * Every actual brand/structural anchor (green #46ab83, green-dark #27765b,
+       orange #ef9f4c, blue #6e95dc, purple #a180c7, canvas #f4f7f4,
+       panel #ffffff, line #e4ebe6, ink #10251f) is preserved byte-for-byte.
+============================================================================ */
+
+@import 'tailwindcss';
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ------------------------------------------------------------------
+   1. RAW COLOR SCALES — generation only, never consumed directly by
+      components (R1). Every step is marked exact or generated (R13).
+------------------------------------------------------------------- */
+@theme {
+  /* --- PRIMARY — the brand green. Fixed; the product has no dark theme (R3). --- */
+  --color-primary-50: #ecf7f1; /* generated */
+  --color-primary-100: #d2ecdf; /* generated */
+  --color-primary-200: #aadac2; /* generated */
+  --color-primary-300: #7cc7a3; /* generated */
+  --color-primary-400: #58b28a; /* generated */
+  --color-primary-500: #46ab83; /* exact — original --green */
+  --color-primary-600: #37906d; /* generated */
+  --color-primary-700: #27765b; /* exact — original --green-dark */
+  --color-primary-800: #1f5a47; /* generated */
+  --color-primary-900: #163f32; /* generated */
+  --color-primary-950: #0a241c; /* generated */
+
+  /* --- SECONDARY — warm accent used by the waste-sorted metrics. --- */
+  --color-secondary-50: #fdf5ea; /* generated */
+  --color-secondary-100: #fce7cf; /* generated */
+  --color-secondary-200: #f8d0a3; /* generated */
+  --color-secondary-300: #f4ba78; /* generated */
+  --color-secondary-400: #f1ab5e; /* generated */
+  --color-secondary-500: #ef9f4c; /* exact — original --orange */
+  --color-secondary-600: #dd8830; /* generated */
+  --color-secondary-700: #b96c22; /* generated */
+  --color-secondary-800: #91531b; /* generated */
+  --color-secondary-900: #6b3d14; /* generated */
+  --color-secondary-950: #3c220b; /* generated */
+
+  /* --- ACCENT — decorative violet used by the active-bins metric. --- */
+  --color-accent-50: #f3eef9; /* generated */
+  --color-accent-500: #a180c7; /* exact — original --purple */
+  --color-accent-700: #7c5aa3; /* generated */
+
+  /* --- NEUTRAL — the structural green-gray scale used across the UI. --- */
+  --color-neutral-50: #f9fcf8; /* exact — original road/near-white surface */
+  --color-neutral-100: #f4f7f4; /* exact — original --canvas */
+  --color-neutral-200: #e4ebe6; /* exact — original --line */
+  --color-neutral-300: #cedad2; /* generated */
+  --color-neutral-400: #b2bcb7; /* exact — original alert-arrow shade */
+  --color-neutral-500: #a0aaa5; /* exact — original faint text shade */
+  --color-neutral-600: #87968e; /* exact — original label text shade */
+  --color-neutral-700: #718078; /* exact — original --muted */
+  --color-neutral-800: #62766d; /* exact — original zoom-button shade */
+  --color-neutral-900: #10251f; /* exact — original --ink */
+  --color-neutral-950: #071511; /* generated */
+
+  /* --- SUCCESS / WARNING / ERROR / INFO — utility states only, three steps
+     each (R6). Values are exact from the original design. --- */
+  --color-success-50: #e4f5ea; /* exact */
+  --color-success-500: #4dbb84; /* exact */
+  --color-success-700: #3b936d; /* exact */
+
+  --color-warning-50: #fff1d3; /* exact */
+  --color-warning-500: #eab64f; /* exact */
+  --color-warning-700: #c58d25; /* exact */
+
+  --color-error-50: #fbe6e1; /* exact */
+  --color-error-500: #e0695c; /* exact */
+  --color-error-700: #d86456; /* exact */
+  /* Small error text needs 4.5:1, which error-500/700 miss on white (~3.6:1).
+     A darker step of the same hue, for inline validation messages. generated. */
+  --color-error-text: #bf4a3d; /* generated — accessible error ink */
+
+  --color-info-50: #e8eef8; /* exact */
+  --color-info-500: #6e95dc; /* exact — original --blue */
+  --color-info-700: #4f7cc0; /* generated */
+}
+
+/* ------------------------------------------------------------------
+   2. FONTS — one alias per role, pointing at variables loaded by the
+      Google Fonts <link> in index.html (R10: no literal family
+      strings inside the token layer; the literals live in :root).
+------------------------------------------------------------------- */
+@theme inline {
+  /* Arabic glyphs are not in Geist, so Noto Kufi Arabic is the next fallback:
+     Latin keeps Geist, Arabic picks up a font that actually has the glyphs. */
+  --font-sans: 'Geist Variable', 'Noto Kufi Arabic', sans-serif;
+  --font-heading: var(--font-sans);
+  --font-mono: var(--font-dm-mono);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* ------------------------------------------------------------------
+   2b. TYPOGRAPHY — one scale step Tailwind does not ship by default:
+      2xs (10px), the original design's monospace micro-label size
+      (eyebrows, legends, axis labels, badges). `line-height: normal`
+      matches the body's inherited value so the step only sets the
+      font size. The 9px axis labels snap up to this 10px floor.
+------------------------------------------------------------------- */
+@theme {
+  --text-2xs: 0.625rem; /* 10px — exact, original micro-label size */
+  --text-2xs--line-height: normal;
+}
+
+/* ------------------------------------------------------------------
+   3. SEMANTIC ALIASES — the layer components build with. Declared as
+      real custom properties (plain @theme, R4) so a dark theme could
+      override them by selector without touching any component.
+------------------------------------------------------------------- */
+@theme {
+  /* Structural surfaces */
+  --color-background: var(--color-neutral-100);
+  --color-foreground: var(--color-neutral-900);
+  /* Hover step for controls filled with the ink foreground (the sign-in action,
+     the topbar action): one shade deeper, named so no component reaches for the
+     raw scale directly. */
+  --color-foreground-hover: var(--color-neutral-950);
+  --color-card: #ffffff; /* exact — original --panel */
+  --color-card-foreground: var(--color-neutral-900);
+  --color-border: var(--color-neutral-200);
+  --color-input: #fafcfb; /* exact */
+  /* A field boundary is the only thing identifying the control on a white card,
+     so it needs 3:1 (WCAG 1.4.11); the structural Hairline (neutral-200) sits at
+     ~1.2:1. Panels keep the Hairline — this step is for inputs only. */
+  --color-input-border: var(--color-neutral-600);
+  /* primary-500 is the brand ring but reads ~2.8:1 on the card and canvas, under
+     the 3:1 non-text floor; the next step down clears it on both. */
+  --color-ring: var(--color-primary-600);
+  --color-muted: #f3f6f4; /* exact */
+  --color-muted-foreground: var(--color-neutral-700);
+
+  /* Text roles */
+  --color-eyebrow: var(--color-neutral-600);
+  --color-label: var(--color-neutral-600);
+  --color-label-muted: var(--color-neutral-500);
+  --color-label-subtle: var(--color-neutral-400);
+  --color-label-strong: var(--color-neutral-800);
+
+  /* Brand */
+  --color-primary: var(--color-primary-500);
+  --color-primary-foreground: #ffffff;
+  --color-primary-tint: #e2f4e8; /* exact — pale green badge surface */
+  --color-primary-tint-border: #d1ebdc; /* exact — active map-control border */
+  --color-outline-border: #cfe2d7; /* exact — outline button border */
+  --color-primary-text: var(--color-primary-700);
+  --color-primary-hover: #397a5d; /* exact — interactive green text */
+  --color-secondary: var(--color-secondary-500);
+  --color-secondary-foreground: #ffffff;
+  --color-accent: var(--color-accent-500);
+  --color-accent-foreground: #ffffff;
+  --color-info: var(--color-info-500);
+  --color-info-foreground: #ffffff;
+  --color-destructive: var(--color-error-500);
+  --color-destructive-foreground: #ffffff;
+
+  /* Utility states */
+  --color-success-bg: var(--color-success-50);
+  --color-success-fg: var(--color-success-700);
+  --color-warning-bg: var(--color-warning-50);
+  --color-warning-fg: var(--color-warning-700);
+  --color-error-bg: var(--color-error-50);
+  --color-error-fg: var(--color-error-700);
+  --color-info-bg: var(--color-info-50);
+  --color-info-fg: var(--color-info-700);
+
+  /* Navigation dock — the floating dark pine tray at the foot of the page, with
+     its own contrast set. The token family keeps its original `sidebar` name;
+     the dock is the rail's successor, not a new color system. Exact values. */
+  --color-sidebar: #10251f;
+  --color-sidebar-foreground: #e7f1eb;
+  --color-sidebar-muted: #7d9b90;
+  --color-sidebar-border: #29453c;
+  --color-sidebar-hover: #1c3c32;
+  --color-sidebar-hover-foreground: #effaf3;
+  --color-sidebar-nav: #93aaa1;
+  --color-sidebar-icon: #a8beb5;
+  --color-sidebar-eyebrow: #83ad9c;
+  --color-sidebar-brand: #a3dec1;
+  --color-sidebar-online: #6bd69c;
+  --color-sidebar-online-ring: #254e3e;
+  --color-sidebar-avatar: #315b4b;
+  --color-sidebar-avatar-foreground: #d8f0e2;
+  --color-sidebar-chevron: #77968b;
+  --color-sidebar-accent: #7ed5ad;
+
+  /* Component accents with no generic semantic meaning */
+  /* The number sitting on a solid map marker: ink on the bright fills (green,
+     amber, red), which white would fail. Kept separate from `foreground`
+     because the dark theme flips `foreground` to a light ink. */
+  --color-marker-foreground: var(--color-neutral-900);
+  --color-sun: #e6a54d; /* exact */
+  --color-pill-foreground: #39765c; /* exact */
+  --color-pill-border: #cae9d7; /* exact */
+  --color-live: #48b37c; /* exact — live pulse dot */
+  --color-live-halo: #c5ecd7; /* exact — live pulse ring */
+  --color-icon-muted: #456459; /* exact */
+  --color-export-foreground: #ecf6ee; /* exact */
+  --color-export-accent: #96d4b5; /* exact */
+  --color-trend-neutral-bg: #edf1ef; /* exact */
+  --color-trend-neutral-fg: #6a8177; /* exact */
+  --color-toast: #16362a; /* exact */
+  --color-toast-foreground: #eaf7ef; /* exact */
+
+  /* Metric decorations */
+  --color-spark: #bee8d0; /* exact — diversion-rate sparkline */
+  --color-mini-bar: #f8d6ad; /* exact — waste-sorted mini bars */
+
+  /* Chart internals */
+  --color-axis: #a3ada7; /* exact */
+  --color-grid: #edf1ee; /* exact */
+  --color-chart-line: #4bac83; /* exact */
+  --color-chart-area: #58b798; /* exact — line-chart gradient */
+  --color-bar: #c7e9d5; /* exact */
+  --color-bar-active: #54af84; /* exact */
+  --color-bar-grid: #e8eeea; /* exact */
+  --color-bar-border: #e6ece8; /* exact */
+
+  /* Offline sync banner */
+  --color-sync-border: #b9d7c5; /* exact */
+  --color-sync-bg: #edf8f0; /* exact */
+  --color-sync-button: #2b7e5f; /* exact */
+  --color-sync-button-hover: #1d654a; /* exact */
+
+  /* Elevation */
+  --shadow-card: 0 14px 34px rgba(35, 73, 58, 0.06); /* exact — original --shadow */
+  --shadow-toast: 0 8px 30px #16362a44; /* exact — original toast shadow */
+}
+
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+/* ------------------------------------------------------------------
+   4. DARK THEME — overrides the semantic aliases for `html.dark`.
+      Raw scales (section 1) stay fixed; only this layer flips, so every
+      component that builds on the aliases re-themes for free. Values keep
+      the design's deep-pine canvas and the same brand greens.
+------------------------------------------------------------------- */
+html.dark {
+  color-scheme: dark;
+
+  /* Structural surfaces */
+  --color-background: #0d1a16;
+  --color-foreground: #e7f1eb;
+  --color-foreground-hover: #ffffff;
+  --color-card: #13241d;
+  --color-card-foreground: #e7f1eb;
+  --color-border: #24463a;
+  --color-input: #0f2019;
+  /* Field boundaries still need 3:1 against the dark card (WCAG 1.4.11). */
+  --color-input-border: #3a6b57;
+  --color-ring: var(--color-primary-400);
+  --color-muted: #16281f;
+  --color-muted-foreground: #a7bab1;
+
+  /* Text roles */
+  --color-eyebrow: #a7bab1;
+  --color-label: #b7c7bf;
+  --color-label-muted: #93a79e;
+  --color-label-subtle: #6f837a;
+  --color-label-strong: #d3ded7;
+
+  /* Brand */
+  --color-primary-foreground: #06201a;
+  --color-primary-tint: #17352a;
+  --color-primary-tint-border: #27543f;
+  --color-outline-border: #2f5f4a;
+  --color-primary-text: var(--color-primary-300);
+  --color-primary-hover: var(--color-primary-300);
+  --color-secondary-foreground: #2a1806;
+  --color-accent-foreground: #1d1428;
+  --color-info-foreground: #08121f;
+  --color-destructive-foreground: #200a07;
+
+  /* Utility states */
+  --color-success-bg: #12301f;
+  --color-success-fg: #86d5a8;
+  --color-warning-bg: #322612;
+  --color-warning-fg: #f0c979;
+  --color-error-bg: #351713;
+  --color-error-fg: #f0958a;
+  --color-info-bg: #16233a;
+  --color-info-fg: #9dbdf0;
+  --color-error-text: #f0a99f;
+
+  /* Navigation dock — lifted off the darker canvas so it still floats */
+  --color-sidebar: #17342b;
+  --color-sidebar-border: #2b4b3f;
+  --color-sidebar-hover: #1f463a;
+
+  /* Component accents */
+  --color-marker-foreground: var(--color-neutral-950);
+  --color-sun: #f1b465;
+  --color-pill-foreground: #9fd8bb;
+  --color-pill-border: #2b5a45;
+  --color-live: #5ecb92;
+  --color-live-halo: #1e4a37;
+  --color-icon-muted: #9fb3ab;
+  /* The export/sign-in action fills with `foreground`, so on dark it becomes a
+     light button — its text and arrow must therefore flip to ink. */
+  --color-export-foreground: #0b1a15;
+  --color-export-accent: #27765b;
+  --color-trend-neutral-bg: #1c2b25;
+  --color-trend-neutral-fg: #a7bab1;
+  --color-toast: #0f231c;
+  --color-toast-foreground: #eaf7ef;
+
+  /* Metric decorations */
+  --color-spark: #2f6b52;
+  --color-mini-bar: #7a5a2f;
+
+  /* Chart internals */
+  --color-axis: #7f948b;
+  --color-grid: #1d3229;
+  --color-chart-line: var(--color-primary-400);
+  --color-chart-area: var(--color-primary-500);
+  --color-bar: #23493a;
+  --color-bar-active: var(--color-primary-400);
+  --color-bar-grid: #1d3229;
+  --color-bar-border: #234439;
+
+  /* Offline sync banner */
+  --color-sync-border: #2f5a47;
+  --color-sync-bg: #12291f;
+  --color-sync-button: #2f8f6b;
+  --color-sync-button-hover: #3aa77d;
+
+  /* Elevation + native UI */
+  --shadow-card: 0 14px 34px rgba(0, 0, 0, 0.45);
+  --shadow-toast: 0 8px 30px rgba(0, 0, 0, 0.55);
+  --scrollbar-thumb: var(--color-primary-600);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
