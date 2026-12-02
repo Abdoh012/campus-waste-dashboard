@@ -1,56 +1,39 @@
 # Dependencies
-**/node_modules/
+vendor/
+node_modules/
 
 # Build output
-**/dist/
-**/build/
+dist/
+.next/
+out/
+*.tsbuildinfo
 
-# Vite cache
-**/.vite/
-
-# Local environment files (never commit real secrets)
+# Environment
 .env
 .env.*
-**/.env
-**/.env.*
 !.env.example
 !**/.env.example
 
+# Prisma generated client
+V2/backend/generated/
+
+# pnpm store
+.pnpm-store/
+
 # Logs
 *.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
 
 # Editor and OS files
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
+opencode.json
 
-# Local agent tooling
-**/.agent/
-**/.claude/
-**/.opencode/
-**/.impeccable/
-
-# Local agent documentation (V1 specific)
-V1/AGENTS.md
-V1/DESIGN.md
-V1/PRODUCT.md
-
-# Local hardware artifacts (if present)
-V1/ei-ramzi_helal-project-1-arduino-1.0.1-impulse-#1.zip
-V1/Gemini_Generated_Image_pn3cg1pn3cg1pn3c.jpg
-
-# Git backup folder (not needed in repo)
-git-backup/
-
-# Media files (large files)
+# Media files
 *.mp4
 *.mov
 *.avi
 
-# PHP (V2)
-V2/vendor/
+# PHP cache
+**/.phpunit.cache/
