@@ -27,25 +27,39 @@ cp backend/.env.example backend/.env
 cp frontend/.env.example frontend/.env
 ```
 
-Fill `backend/.env` with your `DATABASE_URL`, then:
+Edit `backend/.env` and set `DATABASE_URL` to your MySQL connection string (e.g. `mysql://user:pass@127.0.0.1:3306/green_campus`).
 
 ```bash
-pnpm db:push
-pnpm db:seed
+pnpm db:push    # create tables from Prisma schema
+pnpm db:seed    # insert demo student (STU1001, 250 pts, 1.5 kg)
 ```
 
 ## Development
 
 ```bash
-pnpm dev          # backend + frontend together
+pnpm dev        # starts backend (4000) + frontend (3000) together
 ```
 
 - Frontend: http://localhost:3000
 - API: http://localhost:4000/api/dashboard
+
+## Notes
+
+- The demo student is `DEMO_STUDENT_ID=1` (configurable in `backend/.env`).
+- **Timestamps in the activity feed render in UTC** to match the legacy PHP reference (`date('d M Y, h:i A', strtotime(...))` on a UTC connection).
+- Theme supports Light / Dark / Auto (follows OS preference). Switcher lives in the sidebar.
+- Sidebar is off-canvas on ≤720px; toggle with the ☰ button in the top bar.
 
 ## Checks
 
 ```bash
 pnpm typecheck
 pnpm lint
+```
+
+## Database utilities
+
+```bash
+pnpm db:generate   # regenerate Prisma client after schema changes
+pnpm db:studio     # open Prisma Studio
 ```
